@@ -293,13 +293,15 @@ impl From<Accent> for String {
     }
 }
 
-/// Tint applied to the frame (sidebar, top bar). Stored as a string: `"none"` (neutral gray),
-/// `"accent"` (follow accent), `"paper"` (the file list's color, #576) or `"#rrggbb"`. A version
-/// that doesn't know a value reads it as `"none"`.
+/// Tint applied to the frame (sidebar, top bar). Stored as a string: `"wallpaper"` (the desktop
+/// background's color), `"none"` (neutral gray), `"accent"` (follow accent), `"paper"` (the file
+/// list's color, #576) or `"#rrggbb"`. A version that doesn't know a value reads it as `"none"`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(from = "String", into = "String")]
 pub(crate) enum Tint {
+    /// The dominant color of the desktop wallpaper, read once at startup.
     #[default]
+    Wallpaper,
     None,
     Accent,
     /// The paper's color, as the file list: its white in the light theme, its dark in the dark
@@ -311,6 +313,7 @@ pub(crate) enum Tint {
 impl From<String> for Tint {
     fn from(text: String) -> Self {
         match text.trim().to_ascii_lowercase().as_str() {
+            "wallpaper" => Self::Wallpaper,
             "accent" => Self::Accent,
             "paper" => Self::Paper,
             other => Accent::parse_hex(other).map_or(Self::None, Self::Color),
@@ -321,6 +324,7 @@ impl From<String> for Tint {
 impl From<Tint> for String {
     fn from(tint: Tint) -> Self {
         match tint {
+            Tint::Wallpaper => "wallpaper".into(),
             Tint::None => "none".into(),
             Tint::Accent => "accent".into(),
             Tint::Paper => "paper".into(),
@@ -3034,6 +3038,9 @@ mod tests {
         // The file list's color for the frame (#576) is read back as it was chosen.
         std::fs::write(&path, br#"{"tint":"paper"}"#).unwrap();
         assert_eq!(load(&path).unwrap().tint, Tint::Paper);
+        // The wallpaper's own color, the default.
+        std::fs::write(&path, br#"{"tint":"wallpaper"}"#).unwrap();
+        assert_eq!(load(&path).unwrap().tint, Tint::Wallpaper);
         assert_eq!(Accent::parse_hex("#0af"), Some(0x00aaff));
         assert_eq!(Accent::parse_hex("0078d4"), Some(0x0078d4));
         assert_eq!(Accent::parse_hex("#0078d"), None);

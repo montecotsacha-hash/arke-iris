@@ -140,10 +140,11 @@ pub(super) fn tint(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     }
 }
 
-/// The tints: none, the accent's, the file list's, and each swatch color; a color set some other
-/// way (the settings file) is listed too, so the current one always is.
+/// The tints: the wallpaper's, none, the accent's, the file list's, and each swatch color; a
+/// color set some other way (the settings file) is listed too, so the current one always is.
 pub(super) fn tint_options(current: Tint) -> Vec<(Tint, Cow<'static, str>)> {
     let mut options = vec![
+        (Tint::Wallpaper, t!("tint.wallpaper")),
         (Tint::None, t!("tint.none")),
         (Tint::Accent, t!("tint.accent")),
         // The sidebar and top bar as the file list, for whoever reads best on it (#576).
@@ -252,7 +253,7 @@ fn slider_w() -> gpui::Pixels {
 const HUE_STEP: f32 = 10.;
 const HUE_STEPS: usize = 36;
 
-/// Accent color for the hex input; defaults to Arke orange.
+/// Accent color for the hex input; defaults to Arke iris.
 pub(super) fn accent_color(accent: Accent) -> u32 {
     chosen_accent(accent).unwrap_or(theme::ARKE_ACCENT)
 }
@@ -287,6 +288,7 @@ fn color_label(color: u32) -> String {
 
 pub(super) fn tint_label(tint: Tint) -> String {
     match tint {
+        Tint::Wallpaper => t!("tint.wallpaper").into_owned(),
         Tint::None => t!("tint.none").into_owned(),
         Tint::Accent => t!("tint.accent").into_owned(),
         Tint::Paper => t!("tint.paper").into_owned(),
@@ -294,7 +296,7 @@ pub(super) fn tint_label(tint: Tint) -> String {
     }
 }
 
-/// The accent's swatches (Arke orange, each preset, Windows' own) as one radio group, "Custom"
+/// The accent's swatches (Arke iris, each preset, Windows' own) as one radio group, "Custom"
 /// beside them; the hue strip and code under them while "Custom" is open.
 fn accent_body(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
     let (page, window) = (p.panel, p.window);

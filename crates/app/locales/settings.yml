@@ -191,6 +191,17 @@ settings.tint_desc:
   ru: "Цвет боковой и верхней панелей"
   fr: "Couleur de la barre latérale et de la barre supérieure"
   ko: "사이드바와 위쪽 표시줄의 색"
+tint.wallpaper:
+  en: Match wallpaper
+  zh-TW: "跟隨桌布"
+  zh-CN: "跟随壁纸"
+  de: An Hintergrundbild anpassen
+  es: Igual que el fondo
+  pt-BR: Combinar com o plano de fundo
+  ja: 壁紙に合わせる
+  ru: "Как обои"
+  fr: "Comme le fond d'écran"
+  ko: "배경 화면에 맞춤"
 tint.none:
   en: Default
   zh-TW: 預設
@@ -346,16 +357,16 @@ material.solid:
   fr: "Uni"
   ko: "단색"
 accent.arke:
-  en: Arke orange
-  zh-TW: Arke 橘
-  zh-CN: Arke 橙
-  de: Arke-Orange
-  es: Naranja Arke
-  pt-BR: Laranja Arke
-  ja: Arke オレンジ
-  ru: "Оранжевый Arke"
-  fr: "Orange Arke"
-  ko: "Arke 주황"
+  en: Arke iris
+  zh-TW: Arke 鳶尾紫
+  zh-CN: Arke 鸢尾紫
+  de: Arke-Iris
+  es: Iris Arke
+  pt-BR: Íris Arke
+  ja: Arke アイリス
+  ru: "Ирис Arke"
+  fr: "Iris Arke"
+  ko: "Arke 아이리스"
 accent.blue:
   en: Blue
   zh-TW: "藍色"

@@ -3,7 +3,7 @@
 //! Every animation in Arke uses one of these durations and easings:
 //!
 //! - [`FAST`] (120 ms): a control changing state in place (switch thumb, a chevron turning).
-//! - [`MENU`] (80 ms): a context menu, submenu, dropdown list or tooltip appearing. A short fade
+//! - [`MENU`] (100 ms): a context menu, submenu, dropdown list or tooltip appearing. A short fade
 //!   in place, no slide, like Windows 11 menus: a menu is opened to pick from right away, so it
 //!   shouldn't travel.
 //! - [`BASE`] (180 ms): a surface entering or moving: flyouts, dialogs, toasts, Quick Look,
@@ -52,7 +52,7 @@ use gpui::{
 /// A control changing state in place.
 pub const FAST: Duration = Duration::from_millis(120);
 /// A context menu appearing.
-pub(crate) const MENU: Duration = Duration::from_millis(80);
+pub(crate) const MENU: Duration = Duration::from_millis(100);
 /// A surface entering or moving.
 pub(crate) const BASE: Duration = Duration::from_millis(180);
 /// A dismissed surface leaving.

@@ -8,7 +8,7 @@ use crate::explorer::Explorer;
 use crate::settings::SettingsStore;
 use crate::theme;
 
-/// Actual accent color for the setting; `None` is the default Arke orange.
+/// Actual accent color for the setting; `None` is the default Arke iris.
 pub(crate) fn chosen_accent(accent: crate::settings::Accent) -> Option<u32> {
     match accent {
         crate::settings::Accent::Arke => None,
@@ -35,6 +35,12 @@ pub(crate) fn apply_theme(window: &mut Window, cx: &mut App) {
     theme::set_sidebar_collapsed(look.sidebar_collapsed);
     theme::set_accent(accent);
     theme::set_tint(match look.tint {
+        // The wallpaper's dominant color; the accent when there is no readable wallpaper.
+        crate::settings::Tint::Wallpaper => Some(
+            crate::platform::sys::wallpaper_color()
+                .or(accent)
+                .unwrap_or(theme::ARKE_ACCENT),
+        ),
         crate::settings::Tint::None | crate::settings::Tint::Paper => None,
         crate::settings::Tint::Accent => Some(accent.unwrap_or(theme::ARKE_ACCENT)),
         crate::settings::Tint::Color(color) => Some(color),

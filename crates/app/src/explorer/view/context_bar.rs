@@ -1219,6 +1219,19 @@ fn segment(
         .justify_center()
         .cursor_pointer()
         .map(|d| crate::components::segment(d, active, theme::text_subtle()))
+        // The capsule becoming the chosen one flashes in the accent before it settles.
+        .relative()
+        .when(active, |d| {
+            d.child(gpui::AnimationExt::with_animation(
+                div()
+                    .absolute()
+                    .inset_0()
+                    .rounded(crate::components::segment_radius()),
+                gpui::ElementId::Name(format!("view-seg-wash-{id}").into()),
+                crate::motion::enter(),
+                |el, t| el.bg(theme::blend(theme::signal_wash(), theme::clear(), t)),
+            ))
+        })
         .toolbar_button(id, on_click)
         .child(
             svg()

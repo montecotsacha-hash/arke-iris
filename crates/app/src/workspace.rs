@@ -468,6 +468,11 @@ pub(crate) struct Workspace {
     session: session_save::SessionSave,
     /// Look version this window last rendered ([`theme::look`]).
     look_seen: u32,
+    /// The window's first frame fading in (`render`): a cue styled in place, so introducing it
+    /// never remounts the tree under it.
+    window_enter: crate::motion::Cue,
+    /// The entrance hasn't fired yet.
+    window_enter_pending: bool,
     /// How this window's start is timed; handed to the pane its first frame shows.
     start_clock: StartClock,
 }
@@ -678,6 +683,8 @@ impl Workspace {
             nav: nav::NavState::default(),
             session: session_save::SessionSave::new(bounds),
             look_seen: theme::look(),
+            window_enter: crate::motion::Cue::default(),
+            window_enter_pending: true,
             start_clock: StartClock::for_window(started_at),
         };
         let pane = this.make_pane(start_path, bench, started_at, window, cx);

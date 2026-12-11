@@ -187,6 +187,8 @@ icons![
     Lens => "lens",
     Sun => "sun",
     Window => "window",
+    // Arke's own mark (the sidebar and About page); a one-color mask, tinted with the signal
+    Brand => "brand",
     // One metaphor per command, so no two neighbors in a menu or settings page look alike
     Undo => "undo",
     Redo => "redo",

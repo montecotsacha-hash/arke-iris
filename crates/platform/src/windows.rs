@@ -273,6 +273,120 @@ pub fn system_accent() -> Option<u32> {
     Some(color & 0x00ff_ffff)
 }
 
+/// The dominant color of the desktop wallpaper as 0xRRGGBB, sampled once per process.
+///
+/// The image is downscaled first, then the hue covering the most colorful area wins: a wallpaper
+/// is rarely one flat color, and averaging it all would gray it out. `None` when Windows has no
+/// wallpaper image (a solid color), or it cannot be read.
+pub fn wallpaper_color() -> Option<u32> {
+    static COLOR: std::sync::OnceLock<Option<u32>> = std::sync::OnceLock::new();
+    *COLOR.get_or_init(|| {
+        // Windows reports the current picture through SystemParametersInfo; the user's own
+        // registry value is the fallback (a slideshow or a solid color reports neither).
+        for path in wallpaper_path()
+            .into_iter()
+            .chain(registry_wallpaper_path())
+        {
+            let Ok(bytes) = std::fs::read(&path) else {
+                continue;
+            };
+            // The current picture is `TranscodedWallpaper`, with no extension left: decode by
+            // content, not by the name.
+            if let Ok(image) = image::load_from_memory(&bytes) {
+                return dominant_color(&image);
+            }
+        }
+        None
+    })
+}
+
+/// The picture Windows paints as the desktop wallpaper, from the system, if any.
+fn wallpaper_path() -> Option<std::path::PathBuf> {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        SPI_GETDESKWALLPAPER, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SystemParametersInfoW,
+    };
+    let mut buf = [0u16; 1024];
+    // SAFETY: buf is a valid buffer of buf.len() UTF-16 units, as uiParam says.
+    unsafe {
+        SystemParametersInfoW(
+            SPI_GETDESKWALLPAPER,
+            buf.len() as u32,
+            Some(buf.as_mut_ptr().cast()),
+            SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0),
+        )
+    }
+    .ok()?;
+    let len = buf.iter().position(|&c| c == 0)?;
+    (len > 0).then(|| std::path::PathBuf::from(String::from_utf16_lossy(&buf[..len])))
+}
+
+/// The wallpaper the desktop's own setting names, if it names one.
+fn registry_wallpaper_path() -> Option<std::path::PathBuf> {
+    use windows::Win32::System::Registry::HKEY_CURRENT_USER;
+    let path = read_reg_string(HKEY_CURRENT_USER, "Control Panel\\Desktop", "WallPaper")?;
+    (!path.trim().is_empty()).then(|| std::path::PathBuf::from(path))
+}
+
+/// The hue of the wallpaper that covers the most colorful area, brightened away from gray so the
+/// tint is visible. Grays fall back to the image's average color.
+fn dominant_color(image: &image::DynamicImage) -> Option<u32> {
+    const BINS: usize = 24;
+    let small = image.thumbnail(64, 64).to_rgba8();
+    let mut bins = [[0f64; 3]; BINS];
+    let mut weights = [0f64; BINS];
+    let mut neutral = [0f64; 3];
+    let mut neutral_weight = 0f64;
+    let mut total_weight = 0f64;
+    for pixel in small.pixels() {
+        let [r, g, b, _] = pixel.0;
+        let (r, g, b) = (
+            f64::from(r) / 255.,
+            f64::from(g) / 255.,
+            f64::from(b) / 255.,
+        );
+        let max = r.max(g).max(b);
+        let min = r.min(g).min(b);
+        let delta = max - min;
+        let luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        let midtone = 1. - (2. * luma - 1.).abs();
+        let neutral_share = 0.2 + midtone;
+        neutral[0] += r * neutral_share;
+        neutral[1] += g * neutral_share;
+        neutral[2] += b * neutral_share;
+        neutral_weight += neutral_share;
+        if delta < 0.03 || max < 0.04 {
+            continue;
+        }
+        let weight = delta * (0.2 + 0.8 * midtone);
+        total_weight += weight;
+        let hue = (if max == r {
+            ((g - b) / delta).rem_euclid(6.)
+        } else if max == g {
+            (b - r) / delta + 2.
+        } else {
+            (r - g) / delta + 4.
+        }) * 60.;
+        let bin = ((hue / 15.) as usize).min(BINS - 1);
+        bins[bin][0] += r * weight;
+        bins[bin][1] += g * weight;
+        bins[bin][2] += b * weight;
+        weights[bin] += weight;
+    }
+    let (bin, &weight) = weights
+        .iter()
+        .enumerate()
+        .max_by(|(_, a), (_, b)| a.total_cmp(b))?;
+    let color = if weight > 0. && weight > 0.03 * total_weight {
+        let avg = bins[bin].map(|sum| sum / weight);
+        let luma = 0.2126 * avg[0] + 0.7152 * avg[1] + 0.0722 * avg[2];
+        avg.map(|channel| (luma + (channel - luma) * 2.2).clamp(0., 1.))
+    } else {
+        neutral.map(|sum| sum / neutral_weight.max(f64::EPSILON))
+    };
+    let channel = |value: f64| (value.clamp(0., 1.) * 255.).round() as u32;
+    Some((channel(color[0]) << 16) | (channel(color[1]) << 8) | channel(color[2]))
+}
+
 /// `0xAABBGGRR`, as Windows stores a color, as 0xRRGGBB.
 const fn rgb_of_abgr(abgr: u32) -> u32 {
     let [red, green, blue, _alpha] = abgr.to_le_bytes();
@@ -956,5 +1070,34 @@ mod locale_tests {
         for en in ["en-US", "", "zhx", "dex", "jav", "frx", "rus", "kok-IN"] {
             assert_eq!(locale_for(en), "en", "{en}");
         }
+    }
+}
+
+#[cfg(test)]
+mod wallpaper_tests {
+    use image::{DynamicImage, Rgba, RgbaImage};
+
+    use super::dominant_color;
+
+    /// The hue covering the most colorful area wins, not the gray average of the whole picture.
+    #[test]
+    fn a_wallpaper_tint_takes_its_dominant_hue() {
+        let mut image = RgbaImage::from_pixel(64, 64, Rgba([24, 24, 24, 255]));
+        for y in 0..32 {
+            for x in 0..64 {
+                image.put_pixel(x, y, Rgba([232, 80, 24, 255]));
+            }
+        }
+        let rgb = dominant_color(&DynamicImage::ImageRgba8(image)).expect("a color");
+        let (r, g, b) = (rgb >> 16 & 0xff, rgb >> 8 & 0xff, rgb & 0xff);
+        assert!(r > 180 && r > g && g > b, "#{rgb:06x}");
+    }
+
+    /// A gray wallpaper has no hue to copy: the tint stays gray.
+    #[test]
+    fn a_gray_wallpaper_tint_stays_gray() {
+        let image = RgbaImage::from_pixel(16, 16, Rgba([128, 128, 128, 255]));
+        let rgb = dominant_color(&DynamicImage::ImageRgba8(image)).expect("a color");
+        assert_eq!(rgb, 0x0080_8080);
     }
 }

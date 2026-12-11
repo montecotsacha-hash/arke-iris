@@ -185,26 +185,26 @@ scaled!(tooltip_max_w, 360.);
 scaled!(s_32, 32.);
 
 // List row height (standard density).
-scaled!(h_row, 32.);
+scaled!(h_row, 34.);
 // List row height in compact density: File Explorer's compact view (21 px at 100%, #438). The
 // row is the pointer target, as in Explorer; the rename box shrinks to fit it (`LH_TIGHT`).
 scaled!(h_row_compact, 21.);
 // Rows a little tighter than standard: split panes (half width), pinned tabs and the column
 // view's parent column, outside compact density.
-scaled!(h_row_tight, 28.);
+scaled!(h_row_tight, 30.);
 // List row height (comfortable).
-scaled!(h_row_comfortable, 40.);
+scaled!(h_row_comfortable, 42.);
 
 /// Sidebar rows (folders, places, tabs, the Shelf, Home and Settings): compact rows in compact
 /// density (#438), the standard height otherwise. Section headings keep [`h_row`].
 pub fn h_row_side() -> Pixels {
-    by_room(24., 32., 32.)
+    by_room(26., 34., 36.)
 }
 
 /// The strip between two sidebar sections, a hairline across its middle: a little more room
 /// between the groups as the density opens up.
 pub fn side_rule_h() -> Pixels {
-    by_room(5., 9., 13.)
+    by_room(6., 10., 14.)
 }
 // Controls: buttons, inputs.
 scaled!(h_ctl, 32.);
@@ -215,14 +215,14 @@ scaled!(h_ctl_xs, 24.);
 // Controls inside popovers: segments, filter buttons, menu rows.
 scaled!(h_ctl_md, 30.);
 // Frame top bar.
-scaled!(h_bar, 48.);
+scaled!(h_bar, 52.);
 // Context bar.
-scaled!(h_ctx, 44.);
+scaled!(h_ctx, 46.);
 // Column header row.
-scaled!(h_header, 30.);
+scaled!(h_header, 32.);
 
 // Sidebar width, including the left margin.
-pub(crate) const SIDEBAR_W_BASE: f32 = 248.;
+pub(crate) const SIDEBAR_W_BASE: f32 = 258.;
 pub(crate) const SIDEBAR_MIN: f32 = 180.;
 pub(crate) const SIDEBAR_MAX: f32 = 420.;
 
@@ -306,13 +306,13 @@ fn by_room(compact: f32, standard: f32, comfortable: f32) -> Pixels {
 /// split tab and before its shared preview. About what Edge leaves around its page; the same
 /// when maximized or snapped, as in Edge.
 pub fn paper_gap() -> Pixels {
-    by_room(2., 4., 8.)
+    by_room(4., 10., 14.)
 }
 
 /// The paper's corner radius. It shrinks with [`paper_gap`] so the paper's corner keeps close to
 /// the window's own (8 px) corner; a large radius in a thin gap looks loose.
 pub fn r_paper() -> Pixels {
-    by_room(6., 8., 12.)
+    by_room(10., 16., 20.)
 }
 
 // --- The file list's insets (#448) ---
@@ -321,7 +321,7 @@ pub fn r_paper() -> Pixels {
 /// their highlight and the column header: about File Explorer's (15 px at standard spacing), so a
 /// marquee started beside the sidebar starts in empty space rather than on a file.
 pub fn list_inset() -> Pixels {
-    by_room(12., 16., 20.)
+    by_room(16., 20., 24.)
 }
 
 /// How far a list row's highlight (selection, hover, cursor ring, drop target) stays inside the
@@ -411,7 +411,7 @@ scaled!(filter_menu_w, 208.);
 // The Name column's automatic width, until the user sizes it: what the other columns leave in
 // the pane, but at least `col_name()` and at most `col_name_max()` (see `explorer/layout.rs`).
 scaled!(col_name, 240.);
-scaled!(col_name_max, 480.);
+scaled!(col_name_max, 1200.);
 scaled!(col_modified, 140.);
 scaled!(col_type, 130.);
 scaled!(col_size, 84.);
@@ -492,11 +492,11 @@ scaled!(icon_sm, 12.);
 // --- Radii: outer - padding = inner ---
 
 // Controls up to 24 px (subtle buttons, small icon buttons, chips), badges, keycaps, thumbnails.
-scaled!(r_4, 4.);
+scaled!(r_4, 6.);
 // Controls from 26 to 32 px (buttons, text boxes), rows, menu rows, cards.
-scaled!(r_8, 8.);
+scaled!(r_8, 10.);
 // Floating surfaces: menus, dropdown lists, flyouts, dialogs, toasts.
-scaled!(r_12, 12.);
+scaled!(r_12, 14.);
 /// Pills, progress bars.
 pub const R_FULL: Pixels = px(999.);
 /// Line height (relative to the font size) for text in a box shorter than the default line
@@ -668,13 +668,12 @@ const fn hex(v: u32) -> Rgba {
 
 /// Light. Contrast on surface/ground: muted 8.4/7.8, subtle 5.0/4.8, signal 5.0/4.7.
 pub(crate) const LIGHT: Palette = Palette {
-    ground: hex(0xf3f3f3),
-    surface: hex(0xfbfbfb),
+    ground: hex(0xf4f2ec),
+    surface: hex(0xfdfcf9),
     overlay: hex(0xffffff),
-    ink: hex(0x1b1b1b),
-    // A clean orange (Tailwind orange-700) rather than the old brick #b9491f, which read brown
-    // next to the gray frame.
-    signal: hex(0xc2410c),
+    ink: hex(0x1b1c22),
+    // A deep iris: legible as text on the warm ground and on the paper.
+    signal: hex(0x5b46d9),
     danger: hex(0xc4314b),
     danger_surface: hex(0xfde7e9),
     synced: hex(0x107c10),
@@ -701,30 +700,30 @@ pub(crate) const LIGHT: Palette = Palette {
 /// roles still meet their targets. Contrast on surface/ground: muted 7.2/7.6, subtle 4.6/4.8,
 /// signal 7.8/8.4.
 pub(crate) const DARK: Palette = Palette {
-    ground: hex(0x101012),
-    surface: hex(0x18191b),
+    ground: hex(0x0a0b0f),
+    surface: hex(0x12141a),
     // Floating layers sit clearly above the paper.
-    overlay: hex(0x222326),
-    ink: hex(0xcdd0d5),
-    // Tailwind orange-400: saturated orange, not salmon.
-    signal: hex(0xfb923c),
-    danger: hex(0xf07a8c),
-    danger_surface: hex(0x331e20),
+    overlay: hex(0x1e212a),
+    ink: hex(0xe4e6ef),
+    // A soft iris: bright enough to read on the paper, deep enough for dark text on a fill.
+    signal: hex(0xa78bfa),
+    danger: hex(0xff8fa1),
+    danger_surface: hex(0x351d25),
     synced: hex(0x6ccb5f),
     diff_unique: hex(0x60cdff),
     diff_changed: hex(0xf2c661),
-    on_signal: hex(0x1a0f0a),
+    on_signal: hex(0x171024),
     veil: hex(0x000000),
     frame_tint: 0.,
-    a_muted: 0.77,
-    a_subtle: 0.58,
+    a_muted: 0.74,
+    a_subtle: 0.55,
     a_disabled: 0.34,
-    a_line: 0.08,
-    a_line_strong: 0.16,
+    a_line: 0.075,
+    a_line_strong: 0.14,
     a_wash: 0.045,
-    a_wash_strong: 0.08,
+    a_wash_strong: 0.085,
     // The signal is bright, so its wash stays low (text on it stays above 9.5:1).
-    a_signal_wash: 0.10,
+    a_signal_wash: 0.12,
     a_fill_disabled: 0.10,
     kind_l: 0.74,
     kind_c: 0.12,
@@ -762,7 +761,7 @@ struct DarkShade {
 }
 
 const BLACK_SHADE: DarkShade = DarkShade {
-    mica_paper: 0x001e_1f22,
+    mica_paper: 0x0013_151c,
     // Half, so the near-black ground still reads through the material.
     frame_over_mica: 0.5,
     selection: 0.11,
@@ -796,7 +795,7 @@ pub fn look() -> u32 {
 
 // --- Accent ---
 
-/// No custom accent; use the theme's Arke orange.
+/// No custom accent; use the theme's Arke iris.
 const NO_ACCENT: u32 = u32::MAX;
 /// Custom accent: light theme signal and its text color, then dark theme signal and its text color (0xRRGGBB).
 static ACCENT: [AtomicU32; 4] = [
@@ -815,7 +814,7 @@ const ACCENT_CONTRAST: f32 = 4.5;
 /// Max OKLCH lightness of the dark theme signal; brighter and text on the wash drops below 10:1.
 const ACCENT_DARK_MAX_L: f32 = 0.75;
 
-/// Settings page swatches (besides Arke orange). Names are locale key suffixes.
+/// Settings page swatches (besides Arke iris). Names are locale key suffixes.
 pub const ACCENT_PRESETS: [(&str, u32); 9] = [
     ("blue", 0x0078d4),
     ("indigo", 0x5b5fc7),
@@ -833,7 +832,7 @@ pub fn accent_from_hue(hue: f32) -> u32 {
     pack(in_gamut(0.62, 0.16, hue))
 }
 
-/// Sets the accent (`None` restores Arke orange). Returns whether it changed; windows must repaint if so.
+/// Sets the accent (`None` restores Arke iris). Returns whether it changed; windows must repaint if so.
 pub fn set_accent(color: Option<u32>) -> bool {
     let values = match color {
         None => [NO_ACCENT; 4],
@@ -864,15 +863,15 @@ pub fn set_accent(color: Option<u32>) -> bool {
     changed
 }
 
-/// Default accent (Arke orange) as it appears in the light theme, for the settings swatches and hex input.
-pub const ARKE_ACCENT: u32 = 0x00c2_410c;
+/// Default accent (Arke iris) as it appears in the light theme, for the settings swatches and hex input.
+pub const ARKE_ACCENT: u32 = 0x005b_46d9;
 
 /// Signal color actually used for `color` in the current theme. Swatches use it so they match the result.
 pub fn accent_preview(color: u32) -> Rgba {
     accent_for(hex(color & 0x00ff_ffff), p()).0
 }
 
-/// Default accent (Arke orange) in the current theme.
+/// Default accent (Arke iris) in the current theme.
 pub fn accent_default() -> Rgba {
     p().signal
 }
@@ -1323,9 +1322,15 @@ pub fn frame_solid() -> Rgba {
 /// already and the paper wouldn't show on it.
 pub fn here_fill() -> Rgba {
     if frame_is_paper() {
-        selection()
-    } else {
-        paper()
+        return selection();
+    }
+    // A soft accent wash, not another sheet of paper: the tab or place in view belongs to the
+    // window's accent language. The paper's alpha stays, so Mica still shows through.
+    let base = paper();
+    let tinted = mix(base, signal(), if is_dark() { 0.12 } else { 0.07 });
+    Rgba {
+        a: base.a,
+        ..tinted
     }
 }
 
@@ -1545,7 +1550,7 @@ pub fn wash_strong() -> Rgba {
 
 // --- Semantic: signal ---
 
-/// Accent (Arke orange by default): selection, focus, primary buttons, progress.
+/// Accent (Arke iris by default): selection, focus, primary buttons, progress.
 pub fn signal() -> Rgba {
     accent(0).unwrap_or_else(|| p().signal)
 }
@@ -2295,7 +2300,7 @@ mod tests {
         }
     }
 
-    /// Selected rows stand out from the paper the same with any preset accent as with Arke orange.
+    /// Selected rows stand out from the paper the same with any preset accent as with Arke iris.
     #[test]
     fn accent_washes_stand_out_alike() {
         for palette in [&LIGHT, &DARK, &GRAY] {

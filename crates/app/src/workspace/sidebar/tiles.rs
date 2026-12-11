@@ -589,9 +589,9 @@ impl TileLayout {
     }
 }
 
-/// The narrowest a tile's name gets before it is cut to a few letters ("Descargas", "EVO1 (C:)",
-/// four or five CJK characters), at 100%.
-const TILE_NAME_MIN: f32 = 56.;
+/// The narrowest a tile's name gets, at 100%: enough for a long French place name such as
+/// "Téléchargements", so the grid drops to fewer, wider tiles instead of cutting it.
+const TILE_NAME_MIN: f32 = 96.;
 
 /// Lays out `count` favorite tiles in a places list `list` wide: never more a row than leave each
 /// tile room for a readable name, four at most, two at least (#371: eight favorites went four a
@@ -674,19 +674,19 @@ mod tests {
     #[test]
     fn the_width_decides_how_many_tiles_a_row() {
         let per_row = |list: f32, count: usize| split_tiles(px(list), count).per_row();
-        // The default sidebar (a places list about 232 wide): three, not four cut to "Des…".
-        assert_eq!(per_row(232., 8), 3);
-        assert_eq!(per_row(232., 12), 3);
-        // Wide enough for four: whichever fills the last row more, four on a tie.
-        assert_eq!(per_row(284., 8), 4);
-        assert_eq!(per_row(284., 6), 3);
+        // The default sidebar (a places list about 232 wide): two, so a long name reads whole.
+        assert_eq!(per_row(232., 8), 2);
+        assert_eq!(per_row(232., 12), 2);
+        // Wider: three once every name has room, four on a wide sidebar. Where both fit,
+        // whichever fills the last row more.
         assert_eq!(per_row(364., 6), 3);
-        assert_eq!(per_row(364., 7), 4);
+        assert_eq!(per_row(364., 7), 3);
         assert_eq!(per_row(364., 9), 3);
-        assert_eq!(per_row(364., 12), 4);
+        assert_eq!(per_row(520., 6), 3);
+        assert_eq!(per_row(520., 8), 4);
         // Dragged narrow: two.
         assert_eq!(per_row(170., 8), 2);
         assert!(split_tiles(px(284.), 6).large());
-        assert!(!split_tiles(px(284.), 8).large());
+        assert!(!split_tiles(px(520.), 8).large());
     }
 }

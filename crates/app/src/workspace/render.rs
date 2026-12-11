@@ -24,6 +24,11 @@ impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         crate::redraw::drawing(cx.entity_id());
         crate::frame_probe::frame_started();
+        // The first frame fades the window in. A cue, not an animation wrapper: it styles the
+        // tree in place, so no click made during it loses its release to a remount.
+        if std::mem::take(&mut self.window_enter_pending) {
+            self.window_enter.fire();
+        }
         crate::a11y::sync(window);
         // Only the first frame times the start.
         let start_clock = std::mem::take(&mut self.start_clock);
@@ -96,7 +101,7 @@ impl Render for Workspace {
         let root = div().id("workspace").key_context("Workspace");
         // Where no place under the pointer takes a drop, the drag card and the cursor of a drag
         // from another program say so.
-        crate::explorer::report_nothing(root, crate::explorer::drop_policy::Target::Nothing)
+        let root = crate::explorer::report_nothing(root, crate::explorer::drop_policy::Target::Nothing)
             .relative()
             .size_full()
             .flex()
@@ -343,7 +348,12 @@ impl Render for Workspace {
             )
             .children(crate::frame_probe::marker())
             // Last, so it is what a screen reader finds at the window's bottom edge.
-            .children(self.render_status_line(cx))
+            .children(self.render_status_line(cx));
+        // One quick entrance over the material, not a sequence of the window's own parts.
+        // Reduced motion draws it at once.
+        self.window_enter
+            .slide(root, window, crate::motion::ease_out, 0., 0.)
+            .into_any_element()
     }
 }
 

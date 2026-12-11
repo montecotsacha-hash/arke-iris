@@ -54,14 +54,14 @@ pub(crate) use super::unported::sys::keyboard_cues_always;
 #[cfg(not(windows))]
 pub(crate) use super::unported::sys::{
     double_click_time, mouse_hover_time, pointer_is_touch_or_pen, refresh_ui_settings,
-    set_dark_frame, supports_mica, sync_ui_settings, system_accent,
+    set_dark_frame, supports_mica, sync_ui_settings, system_accent, wallpaper_color,
 };
 #[cfg(windows)]
 pub(crate) use super::windows::menu::keyboard_cues_always;
 #[cfg(windows)]
 pub(crate) use super::windows::{
     double_click_time, mouse_hover_time, pointer_is_touch_or_pen, refresh_ui_settings,
-    set_dark_frame, supports_mica, sync_ui_settings, system_accent,
+    set_dark_frame, supports_mica, sync_ui_settings, system_accent, wallpaper_color,
 };
 
 // Arke's own windows

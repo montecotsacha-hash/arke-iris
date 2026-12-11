@@ -1,37 +1,30 @@
 //! Arke's mark in the UI: 16 px at the top of the sidebar and a larger one on the About page.
 //!
-//! The mark is multi-color, so it is a PNG (`cargo run -p genicon` renders it from the SVGs at 2x)
-//! rather than an SVG drawn as a one-color mask like the UI icons.
+//! The mark is one minimalist stroke (the `Brand` icon), drawn as a mask in the signal color, so
+//! it follows the accent and stays crisp at every size.
 
-use std::sync::{Arc, LazyLock};
+use gpui::{AnyElement, IntoElement, ParentElement, Styled, div, svg};
 
-use gpui::{AnyElement, Image, ImageFormat, IntoElement, ParentElement, Styled, div, img};
-
+use crate::assets::Icon;
 use crate::theme;
-
-static SMALL: LazyLock<Arc<Image>> =
-    LazyLock::new(|| png(include_bytes!("../assets/brand/arke-32.png")));
-static LARGE: LazyLock<Arc<Image>> =
-    LazyLock::new(|| png(include_bytes!("../assets/brand/arke-96.png")));
-
-fn png(bytes: &'static [u8]) -> Arc<Image> {
-    Arc::new(Image::from_bytes(ImageFormat::Png, bytes.to_vec()))
-}
 
 /// Sidebar mark: 16 px, centered on the sidebar's icon column (the Home row and the tree icons
 /// below it), with a little more room before the back button than between the nav buttons.
 pub(crate) fn sidebar_mark() -> impl IntoElement {
-    div()
-        .flex_none()
-        .ml(theme::s_4())
-        .mr(theme::s_8())
-        .child(img(SMALL.clone()).size(theme::icon()))
+    div().flex_none().ml(theme::s_4()).mr(theme::s_8()).child(
+        svg()
+            .path(Icon::Brand.path())
+            .size(theme::icon())
+            .text_color(theme::signal()),
+    )
 }
 
 /// About page mark, shown next to the app name and version.
 pub(crate) fn about_mark() -> AnyElement {
-    img(LARGE.clone())
+    svg()
+        .path(Icon::Brand.path())
         .size(crate::theme::scaled_px(56.))
         .flex_none()
+        .text_color(theme::signal())
         .into_any_element()
 }

@@ -249,6 +249,42 @@ impl Sidebar {
                 let glide = &self.tabs_glide;
                 d.when(!glide.moving(), |d| d.child(here_layer()))
                     .child(glide.mark(here_look()))
+                    // The tab becoming current flashes once in the accent: the highlight glide
+                    // lands, then this wash fades away under the title.
+                    .child(
+                        div()
+                            .absolute()
+                            .inset_0()
+                            .rounded(theme::r_8())
+                            .with_animation(
+                                ("tab-wash", tab.id),
+                                crate::motion::enter(),
+                                |el, t| {
+                                    el.bg(theme::blend(
+                                        theme::signal_wash(),
+                                        theme::clear(),
+                                        t,
+                                    ))
+                                },
+                            ),
+                    )
+                    // A thin accent rail: the active tab reads as chosen at a glance. It draws
+                    // itself in when the tab becomes current.
+                    .child(
+                        div()
+                            .absolute()
+                            .left(theme::s_2())
+                            .top(theme::s_8())
+                            .bottom(theme::s_8())
+                            .w(px(2.))
+                            .rounded(theme::R_FULL)
+                            .bg(theme::signal())
+                            .with_animation(
+                                ("tab-rail", tab.id),
+                                crate::motion::enter(),
+                                |el, t| el.opacity(t),
+                            ),
+                    )
                     .text_color(theme::text())
             })
             // Asked for again in the background (middle click): fades out from the accent color.
