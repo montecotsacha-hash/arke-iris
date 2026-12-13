@@ -273,31 +273,85 @@ pub fn system_accent() -> Option<u32> {
     Some(color & 0x00ff_ffff)
 }
 
-/// The dominant color of the desktop wallpaper as 0xRRGGBB, sampled once per process.
+/// The dominant color of the desktop wallpaper as 0xRRGGBB, from the last sample.
 ///
-/// The image is downscaled first, then the hue covering the most colorful area wins: a wallpaper
-/// is rarely one flat color, and averaging it all would gray it out. `None` when Windows has no
-/// wallpaper image (a solid color), or it cannot be read.
+/// This never reads or decodes the picture: the UI thread calls it while drawing, and a 4K
+/// wallpaper takes tens of milliseconds to decode. [`sample_wallpaper_color`] does that on a
+/// background thread and stores the result here. `None` until the first sample, when Windows has
+/// no wallpaper picture (a solid color), or when the picture cannot be read.
 pub fn wallpaper_color() -> Option<u32> {
-    static COLOR: std::sync::OnceLock<Option<u32>> = std::sync::OnceLock::new();
-    *COLOR.get_or_init(|| {
-        // Windows reports the current picture through SystemParametersInfo; the user's own
-        // registry value is the fallback (a slideshow or a solid color reports neither).
-        for path in wallpaper_path()
-            .into_iter()
-            .chain(registry_wallpaper_path())
-        {
-            let Ok(bytes) = std::fs::read(&path) else {
-                continue;
-            };
-            // The current picture is `TranscodedWallpaper`, with no extension left: decode by
-            // content, not by the name.
-            if let Ok(image) = image::load_from_memory(&bytes) {
-                return dominant_color(&image);
-            }
+    match SAMPLE.load(std::sync::atomic::Ordering::Relaxed) {
+        // 0: not sampled yet; 1: sampled, no color to take; 2 and up: color + 2, so that black
+        // (0x000000) is still a sampled color.
+        0 | 1 => None,
+        packed => Some((packed - 2) as u32),
+    }
+}
+
+/// [`wallpaper_color`] in one atomic: 0 unsampled, 1 sampled with no color, else color + 2.
+static SAMPLE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+/// A thread is decoding the picture now: a second one would read the same file for nothing.
+static SAMPLING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// The picture last decoded, as a hash of its path, length and modification time: the same one is
+/// not decoded again (a slideshow's next picture has a new time, and so is decoded).
+static LAST_PICTURE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Samples the desktop wallpaper's dominant color and stores it for [`wallpaper_color`].
+///
+/// Meant for a background thread. The image is downscaled first, then the hue covering the most
+/// colorful area wins: a wallpaper is rarely one flat color, and averaging it all would gray it
+/// out. A picture that did not change since the last sample is not decoded again.
+pub fn sample_wallpaper_color() -> Option<u32> {
+    use std::sync::atomic::Ordering;
+    // Another window (or another thread) is already sampling: its result is about to land.
+    if SAMPLING.swap(true, Ordering::AcqRel) {
+        return wallpaper_color();
+    }
+    let color = sample_wallpaper_once();
+    SAMPLE.store(color.map_or(1, |c| u64::from(c & 0x00ff_ffff) + 2), Ordering::Release);
+    SAMPLING.store(false, Ordering::Release);
+    color
+}
+
+/// Reads the current wallpaper and takes its dominant color; `None` when there is no picture or
+/// it cannot be read. Decodes it only when the picture file changed since the last sample.
+fn sample_wallpaper_once() -> Option<u32> {
+    use std::hash::{Hash as _, Hasher as _};
+    // Windows reports the current picture through SystemParametersInfo; the user's own registry
+    // value is the fallback (a slideshow or a solid color reports neither).
+    for path in wallpaper_path()
+        .into_iter()
+        .chain(registry_wallpaper_path())
+    {
+        let Ok(meta) = std::fs::metadata(&path) else {
+            continue;
+        };
+        // The current picture is `TranscodedWallpaper`, with no extension left: decode by content,
+        // not by the name. Its length and time change when Windows writes the next one.
+        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        path.hash(&mut hasher);
+        meta.len().hash(&mut hasher);
+        meta.modified()
+            .ok()
+            .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+            .map(|since| since.as_nanos())
+            .hash(&mut hasher);
+        let stamp = hasher.finish();
+        if stamp != 0 && LAST_PICTURE.load(std::sync::atomic::Ordering::Relaxed) == stamp {
+            return wallpaper_color();
         }
-        None
-    })
+        let Ok(bytes) = std::fs::read(&path) else {
+            continue;
+        };
+        let Ok(image) = image::load_from_memory(&bytes) else {
+            continue;
+        };
+        LAST_PICTURE.store(stamp, std::sync::atomic::Ordering::Relaxed);
+        return dominant_color(&image);
+    }
+    // No picture at all (a solid color): remember that, so the tint stays the accent.
+    LAST_PICTURE.store(0, std::sync::atomic::Ordering::Relaxed);
+    None
 }
 
 /// The picture Windows paints as the desktop wallpaper, from the system, if any.

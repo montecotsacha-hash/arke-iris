@@ -50,18 +50,21 @@
 #endif
 
 [Setup]
-AppId={{3593FF9D-559F-4CAF-98F5-21A310C846D4}
-AppName=Arke
+; A different AppId and folder from upstream Arke: this is an unofficial build, and installing it
+; must not replace an official Arke install.
+AppId={{BAA8FCE0-10A8-4742-995B-CE6C07C08FD8}
+AppName=Arke Iris
 AppVersion={#AppVersion}
-AppVerName=Arke {#AppVersion}
-AppPublisher=Arke contributors
-AppPublisherURL=https://github.com/Koimsurai/Arke
-AppSupportURL=https://github.com/Koimsurai/Arke/issues
-AppUpdatesURL=https://github.com/Koimsurai/Arke/releases
+AppVerName=Arke Iris {#AppVersion}
+AppPublisher=Arke Iris contributors
+AppPublisherURL=https://github.com/montecotsacha-hash/arke-iris
+AppSupportURL=https://github.com/montecotsacha-hash/arke-iris/issues
+AppUpdatesURL=https://github.com/montecotsacha-hash/arke-iris/releases
+AppComments=Unofficial Arke customization. Not affiliated with or endorsed by the upstream project.
 VersionInfoVersion={#Copy(AppVersion, 1, Pos("-", AppVersion + "-") - 1)}
 VersionInfoProductName=Arke
 VersionInfoDescription=Arke setup
-DefaultDirName={autopf}\Arke
+DefaultDirName={autopf}\Arke Iris
 DisableProgramGroupPage=yes
 DisableReadyPage=yes
 PrivilegesRequired=lowest
@@ -72,7 +75,7 @@ MinVersion=10.0.17763
 OutputBaseFilename=arke-{#AppVersion}{#ArchSuffix}-setup
 SetupIconFile=..\crates\app\assets\brand\arke.ico
 UninstallDisplayIcon={app}\arke.exe
-UninstallDisplayName=Arke
+UninstallDisplayName=Arke Iris
 WizardStyle=modern {#WizardMode}
 WizardSizePercent=100
 WizardImageFile=wizard-100.bmp,wizard-125.bmp,wizard-150.bmp,wizard-175.bmp,wizard-200.bmp
@@ -127,8 +130,8 @@ Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "arke.exe"; Flags: ignorever
 [Icons]
 ; The installed copy's AppUserModelID (`crates/platform/src/windows/app_id.rs`): pinned from
 ; these, Arke shares the taskbar button of its windows (#589).
-Name: "{autoprograms}\Arke"; Filename: "{app}\arke.exe"; AppUserModelID: "Koimsurai.Arke"
-Name: "{autodesktop}\Arke"; Filename: "{app}\arke.exe"; AppUserModelID: "Koimsurai.Arke"; Tasks: desktopicon
+Name: "{autoprograms}\Arke Iris"; Filename: "{app}\arke.exe"; AppUserModelID: "Koimsurai.Arke"
+Name: "{autodesktop}\Arke Iris"; Filename: "{app}\arke.exe"; AppUserModelID: "Koimsurai.Arke"; Tasks: desktopicon
 
 [Registry]
 ; All users only (#451): "Open folders in Arke" points folders at Arke's COM class from HKCU, but a
@@ -144,7 +147,7 @@ Root: HKLM; Subkey: "Software\Classes\AppID\{{8F3B6C21-4E7A-4D2B-9C5E-A1D04F7E33
 [Run]
 ; Each Arke started here says so (`--from-setup`, and 0 in `--after-update 0`): it starts itself
 ; again through the desktop shell, or the programs it opens stay tied to Setup (#414).
-Filename: "{app}\arke.exe"; Parameters: "--from-setup"; Description: "{cm:LaunchProgram,Arke}"; Flags: nowait postinstall skipifsilent runasoriginaluser
+Filename: "{app}\arke.exe"; Parameters: "--from-setup"; Description: "{cm:LaunchProgram,Arke Iris}"; Flags: nowait postinstall skipifsilent runasoriginaluser
 ; After an update Arke reopens the tabs that were open (`--after-update`; 0: the old process is
 ; already gone, there is nothing to wait for).
 Filename: "{app}\arke.exe"; Parameters: "--after-update 0"; Check: LaunchAfterUpdate; Flags: nowait runasoriginaluser

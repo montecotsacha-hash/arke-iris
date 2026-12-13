@@ -38,7 +38,9 @@ Sampling, in `crates/platform/src/windows.rs`:
    weight, the image's neutral average is used instead.
 6. Push the color away from gray (`luma + (channel − luma) × 2.2`) so the tint is visible. A
    grayscale wallpaper therefore stays gray.
-7. Cache the result in a `OnceLock`: the sampler runs once per process.
+7. Store the result in one atomic (`SAMPLE`), and the picture's identity (path, length and
+   modification time) in another (`LAST_PICTURE`). A picture that did not change is not decoded
+   again.
 
 Application, in `crates/ui/src/theme.rs`:
 
@@ -49,7 +51,13 @@ Application, in `crates/ui/src/theme.rs`:
 - `Tint::Accent` uses the chosen accent; `Tint::None` and `Tint::Paper` are unchanged.
 - With no readable wallpaper, the app falls back to the accent, then to `ARKE_ACCENT`.
 
-The sample is cached for the process. After changing the wallpaper, restart Arke.
+The sample runs on a background thread, never on the frame that draws the window: a 4K picture
+takes tens of milliseconds to decode, and blocking the UI thread for it made the first frame and
+the "Wallpaper" tint choice stutter. `wallpaper_color()` only reads the cached atomic.
+
+The sample is refreshed at startup and on window activation, at most once a second, so a new
+wallpaper or a slideshow's next picture is picked up without restarting Arke. `TranscodedWallpaper`
+is rewritten with a new modification time, which `LAST_PICTURE` sees.
 
 ## Motion
 
@@ -86,13 +94,21 @@ state at once.
 - `crates/ui/src/motion.rs` — timings; `MENU` stays at 100 ms.
 - `crates/app/src/settings.rs` — `Tint::Wallpaper` default; parsing and saving.
 - `crates/app/src/workspace/look.rs` — applies the tint and the rest of the look.
-- `crates/platform/src/windows.rs` — wallpaper path, decode, dominant color and tests.
+- `crates/platform/src/windows.rs` — wallpaper path, background sample, dominant color and tests.
 - `crates/app/src/workspace/render.rs`, `workspace.rs` — window entrance cue.
 - `crates/app/src/workspace/sidebar/tabs.rs` — tab wash and rail.
 - `crates/app/src/explorer/view/context_bar.rs` — view switcher wash.
 - `crates/app/src/brand.rs`, `crates/ui/assets/icons/brand.svg` — UI mark.
 - `crates/app/assets/brand/*`, `tools/genicon` — executable and installer icons.
 - `crates/app/locales/settings.yml` — `tint.wallpaper`, `accent.arke` = "Iris Arke".
+
+## Updates
+
+This build does not check for updates: `release.toml` has an empty `repo`, so `build.rs` bakes an
+empty `ARKE_RELEASES_REPO` into the exe. Upstream Arke verifies every update with a minisign key
+that this fork does not have. Pointing the update check here would either fail verification or,
+if it pointed at upstream, offer an official Arke that would replace this build. Downloads are
+manual, from this repository's releases page.
 
 ## Compatibility
 

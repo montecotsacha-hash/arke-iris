@@ -180,6 +180,11 @@ pub(crate) fn wallpaper_color() -> Option<u32> {
     None
 }
 
+/// Samples the desktop wallpaper's color on a background thread: nothing to read here.
+pub(crate) fn sample_wallpaper_color() -> Option<u32> {
+    None
+}
+
 // ─── Arke's own windows: the system's handles to them aren't used here, so nothing is moved,
 // raised, restored or labelled, and no other program sends them requests
 

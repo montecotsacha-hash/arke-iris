@@ -701,6 +701,13 @@ impl Workspace {
                 this.start_from_settings(&store, window, cx);
             });
         }
+        // The wallpaper tint is sampled in the background: the first frame uses the accent until
+        // the sample lands, instead of waiting for the picture to decode.
+        if SettingsStore::global(cx).read(cx).settings.tint == crate::settings::Tint::Wallpaper {
+            cx.defer_in(window, |_this, window, cx| {
+                look::refresh_wallpaper_tint(window, cx);
+            });
+        }
         // The first switch to another tab is a step back to this one.
         this.note_active(cx);
         this

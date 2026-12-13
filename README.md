@@ -25,6 +25,17 @@
 > [!IMPORTANT]
 > **This is an unofficial customization, not an official Arke release.** The engine, the Windows integration and most of the interface are the work of [Koimsurai](https://github.com/Koimsurai) and Arke's contributors. For normal use, downloads and support, use the [upstream project](https://github.com/Koimsurai/Arke). This build is not affiliated with or endorsed by the upstream authors.
 
+## Download
+
+| Build | File | Notes |
+| --- | --- | --- |
+| **Installer** (recommended) | [arke-setup.exe](https://github.com/montecotsacha-hash/arke-iris/releases/latest/download/arke-setup.exe) | Windows 10 or 11, x64. Installs for the current user; no administrator approval needed. |
+| **Portable** | [arke.exe](https://github.com/montecotsacha-hash/arke-iris/releases/latest/download/arke.exe) | No installation. Run the file from any folder. |
+
+All releases: [releases page](https://github.com/montecotsacha-hash/arke-iris/releases). Each file has a `.sha256` checksum beside it.
+
+The build is not code-signed, so Windows SmartScreen may show a warning the first time. Choose **More info**, then **Run anyway**. The build does not check for updates; download a newer release when one is published.
+
 ## What this build changes
 
 | Change | What it does |
@@ -42,7 +53,7 @@
 | **Platform** | Windows 10 and 11 |
 | **Stack** | Rust, GPUI, DirectX |
 | **License** | AGPL-3.0 |
-| **Status** | Unofficial, source-only preview |
+| **Status** | Unofficial personal build |
 
 ## Appearance
 
@@ -52,7 +63,7 @@
   <sub>The iris accent and the wallpaper tint are the defaults. The frame follows the wallpaper's hue.</sub>
 </p>
 
-The wallpaper is sampled once per process. The sampler reads the current picture through Windows, decodes it by content (the current file is `TranscodedWallpaper`, with no extension), keeps a small copy and picks the busiest colorful hue, weighted by saturation and midtones. The app then applies that hue at each surface's own lightness, with a capped chroma (OKLCH), so text keeps its contrast.
+The wallpaper is sampled on a background thread, so no frame waits for the picture to decode. The sampler reads the current picture through Windows, decodes it by content (the current file is `TranscodedWallpaper`, with no extension), keeps a small copy and picks the busiest colorful hue, weighted by saturation and midtones. The app then applies that hue at each surface's own lightness, with a capped chroma (OKLCH), so text keeps its contrast. The sample is refreshed at startup and when Windows reports a new wallpaper, so the tint follows the desktop without a restart.
 
 The current wallpaper of the machine used for these screenshots is black, so the screenshots show a neutral frame. A colorful wallpaper tints the frame, the paper and the Mica frame with its dominant hue; in the dark theme, menus and tooltips take the hue as well.
 
@@ -83,7 +94,7 @@ The first build takes a few minutes. The debug executable is `target\debug\arke.
 
 ## Status
 
-This is a personal, source-only preview. No binary release is attached to this repository yet. The official installers and portable builds are on the [upstream releases page](https://github.com/Koimsurai/Arke/releases).
+Arke Iris 0.12.3 is available as an x64 installer and a portable exe on the [releases page](https://github.com/montecotsacha-hash/arke-iris/releases). The source in this repository matches that release. It is an unsigned personal build, so Windows may warn on first run, and it does not check for updates. The official installers and portable builds are on the [upstream releases page](https://github.com/Koimsurai/Arke/releases).
 
 ## Credits
 

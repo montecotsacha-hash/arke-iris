@@ -1,3 +1,6 @@
 # Release settings read by `cargo xtask`.
 # repo: GitHub repo (owner/name) that hosts releases; builds check it for updates.
-repo = "Koimsurai/Arke"
+# Arke Iris has no update signing key of its own, and Arke only installs signed updates: leave
+# this empty so the build does not offer an update it could never verify. Downloads come from
+# this repository's releases page.
+repo = ""

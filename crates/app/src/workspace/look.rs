@@ -1,6 +1,9 @@
 //! The window's look: light or dark, accent, tint, material and the other appearance settings,
 //! applied from settings and the system.
 
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Instant;
+
 use gpui::{App, Context, Window, WindowAppearance};
 
 use super::Workspace;
@@ -100,10 +103,59 @@ const fn is_dark(appearance: WindowAppearance) -> bool {
     )
 }
 
+/// Last time a window asked for a wallpaper sample, in milliseconds since [`SAMPLE_CLOCK`].
+static LAST_WALLPAPER_CHECK: AtomicU64 = AtomicU64::new(0);
+static SAMPLE_CLOCK: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+
+/// Whether this window may start a wallpaper sample now: one a second at most, however often a
+/// window is activated.
+fn wallpaper_check_due() -> bool {
+    let now = u64::try_from(
+        SAMPLE_CLOCK
+            .get_or_init(Instant::now)
+            .elapsed()
+            .as_millis(),
+    )
+    .unwrap_or(u64::MAX);
+    let last = LAST_WALLPAPER_CHECK.load(Ordering::Relaxed);
+    if last != 0 && now < last.saturating_add(1000) {
+        return false;
+    }
+    LAST_WALLPAPER_CHECK.store(now.max(1), Ordering::Relaxed);
+    true
+}
+
+/// Reads the wallpaper tint from the cache at once, so no frame waits for a 4K picture to decode;
+/// samples it on a background thread and repaints when the tint changed. Called at startup and
+/// whenever Windows reports a new wallpaper (a window activation, or the "ImmersiveColorSet"
+/// appearance change), so a new picture shows without restarting Arke.
+pub(super) fn refresh_wallpaper_tint(window: &mut Window, cx: &mut Context<Workspace>) {
+    // Tests draw no real window, and the machine's wallpaper is none of their business.
+    if cfg!(test) || !wallpaper_check_due() {
+        return;
+    }
+    let before = theme::look();
+    cx.spawn_in(window, async move |this, cx| {
+        cx.background_executor()
+            .spawn(async { crate::platform::sys::sample_wallpaper_color() })
+            .await;
+        let _ = this.update_in(cx, |_this, window, cx| {
+            apply_theme(window, cx);
+            if theme::look() != before {
+                window.refresh();
+            }
+        });
+    })
+    .detach();
+}
+
 impl Workspace {
     /// Applies the configured mode and accent, and repaints everything if it differs from what this
     /// window last drew. The look is app-wide, so another window may have applied it first.
     pub(super) fn sync_look(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if SettingsStore::global(cx).read(cx).settings.tint == crate::settings::Tint::Wallpaper {
+            refresh_wallpaper_tint(window, cx);
+        }
         apply_theme(window, cx);
         let look = theme::look();
         if look != self.look_seen {
