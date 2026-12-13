@@ -416,9 +416,9 @@ fn dominant_color(image: &image::DynamicImage) -> Option<u32> {
         }
         let weight = delta * (0.2 + 0.8 * midtone);
         total_weight += weight;
-        let hue = (if max == r {
+        let hue = (if r >= g && r >= b {
             ((g - b) / delta).rem_euclid(6.)
-        } else if max == g {
+        } else if g >= b {
             (b - r) / delta + 2.
         } else {
             (r - g) / delta + 4.
