@@ -681,8 +681,6 @@ const SHARED_STATE: &[(&str, &str)] = &[
         "api.rs WINDOWS",
         "what the integration API reports of each window; never drawn",
     ),
-    ("brand.rs LARGE", "the logo, decoded once; never changes"),
-    ("brand.rs SMALL", "the logo, decoded once; never changes"),
     (
         "caption.rs CLOSE_EDGE_HOVERED",
         "drawn by Close; a change refreshes the window (`caption.rs`)",
@@ -1082,6 +1080,14 @@ const SHARED_STATE: &[(&str, &str)] = &[
     (
         "workspace/tooltips.rs MENU_OPEN",
         "read when a tooltip is about to show, not while a view draws",
+    ),
+    (
+        "workspace/look.rs LAST_WALLPAPER_CHECK",
+        "throttles wallpaper samples; never drawn",
+    ),
+    (
+        "workspace/look.rs SAMPLE_CLOCK",
+        "the start of that throttle; set once",
     ),
     (
         "workspace.rs PIN_FLASH",
