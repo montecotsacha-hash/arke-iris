@@ -308,7 +308,10 @@ pub fn sample_wallpaper_color() -> Option<u32> {
         return wallpaper_color();
     }
     let color = sample_wallpaper_once();
-    SAMPLE.store(color.map_or(1, |c| u64::from(c & 0x00ff_ffff) + 2), Ordering::Release);
+    SAMPLE.store(
+        color.map_or(1, |c| u64::from(c & 0x00ff_ffff) + 2),
+        Ordering::Release,
+    );
     SAMPLING.store(false, Ordering::Release);
     color
 }

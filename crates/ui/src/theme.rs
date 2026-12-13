@@ -411,7 +411,7 @@ scaled!(filter_menu_w, 208.);
 // The Name column's automatic width, until the user sizes it: what the other columns leave in
 // the pane, but at least `col_name()` and at most `col_name_max()` (see `explorer/layout.rs`).
 scaled!(col_name, 240.);
-scaled!(col_name_max, 1200.);
+scaled!(col_name_max, 480.);
 scaled!(col_modified, 140.);
 scaled!(col_type, 130.);
 scaled!(col_size, 84.);

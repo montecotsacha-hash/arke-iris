@@ -110,13 +110,8 @@ static SAMPLE_CLOCK: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
 /// Whether this window may start a wallpaper sample now: one a second at most, however often a
 /// window is activated.
 fn wallpaper_check_due() -> bool {
-    let now = u64::try_from(
-        SAMPLE_CLOCK
-            .get_or_init(Instant::now)
-            .elapsed()
-            .as_millis(),
-    )
-    .unwrap_or(u64::MAX);
+    let now = u64::try_from(SAMPLE_CLOCK.get_or_init(Instant::now).elapsed().as_millis())
+        .unwrap_or(u64::MAX);
     let last = LAST_WALLPAPER_CHECK.load(Ordering::Relaxed);
     if last != 0 && now < last.saturating_add(1000) {
         return false;
