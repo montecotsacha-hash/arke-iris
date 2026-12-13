@@ -185,26 +185,26 @@ scaled!(tooltip_max_w, 360.);
 scaled!(s_32, 32.);
 
 // List row height (standard density).
-scaled!(h_row, 34.);
+scaled!(h_row, 32.);
 // List row height in compact density: File Explorer's compact view (21 px at 100%, #438). The
 // row is the pointer target, as in Explorer; the rename box shrinks to fit it (`LH_TIGHT`).
 scaled!(h_row_compact, 21.);
 // Rows a little tighter than standard: split panes (half width), pinned tabs and the column
 // view's parent column, outside compact density.
-scaled!(h_row_tight, 30.);
+scaled!(h_row_tight, 28.);
 // List row height (comfortable).
-scaled!(h_row_comfortable, 42.);
+scaled!(h_row_comfortable, 40.);
 
 /// Sidebar rows (folders, places, tabs, the Shelf, Home and Settings): compact rows in compact
 /// density (#438), the standard height otherwise. Section headings keep [`h_row`].
 pub fn h_row_side() -> Pixels {
-    by_room(26., 34., 36.)
+    by_room(24., 32., 32.)
 }
 
 /// The strip between two sidebar sections, a hairline across its middle: a little more room
 /// between the groups as the density opens up.
 pub fn side_rule_h() -> Pixels {
-    by_room(6., 10., 14.)
+    by_room(5., 9., 13.)
 }
 // Controls: buttons, inputs.
 scaled!(h_ctl, 32.);
@@ -215,14 +215,14 @@ scaled!(h_ctl_xs, 24.);
 // Controls inside popovers: segments, filter buttons, menu rows.
 scaled!(h_ctl_md, 30.);
 // Frame top bar.
-scaled!(h_bar, 52.);
+scaled!(h_bar, 48.);
 // Context bar.
-scaled!(h_ctx, 46.);
+scaled!(h_ctx, 44.);
 // Column header row.
-scaled!(h_header, 32.);
+scaled!(h_header, 30.);
 
 // Sidebar width, including the left margin.
-pub(crate) const SIDEBAR_W_BASE: f32 = 258.;
+pub(crate) const SIDEBAR_W_BASE: f32 = 248.;
 pub(crate) const SIDEBAR_MIN: f32 = 180.;
 pub(crate) const SIDEBAR_MAX: f32 = 420.;
 
@@ -306,13 +306,13 @@ fn by_room(compact: f32, standard: f32, comfortable: f32) -> Pixels {
 /// split tab and before its shared preview. About what Edge leaves around its page; the same
 /// when maximized or snapped, as in Edge.
 pub fn paper_gap() -> Pixels {
-    by_room(4., 10., 14.)
+    by_room(2., 4., 8.)
 }
 
 /// The paper's corner radius. It shrinks with [`paper_gap`] so the paper's corner keeps close to
 /// the window's own (8 px) corner; a large radius in a thin gap looks loose.
 pub fn r_paper() -> Pixels {
-    by_room(10., 16., 20.)
+    by_room(6., 8., 12.)
 }
 
 // --- The file list's insets (#448) ---
@@ -321,7 +321,7 @@ pub fn r_paper() -> Pixels {
 /// their highlight and the column header: about File Explorer's (15 px at standard spacing), so a
 /// marquee started beside the sidebar starts in empty space rather than on a file.
 pub fn list_inset() -> Pixels {
-    by_room(16., 20., 24.)
+    by_room(12., 16., 20.)
 }
 
 /// How far a list row's highlight (selection, hover, cursor ring, drop target) stays inside the
@@ -492,11 +492,11 @@ scaled!(icon_sm, 12.);
 // --- Radii: outer - padding = inner ---
 
 // Controls up to 24 px (subtle buttons, small icon buttons, chips), badges, keycaps, thumbnails.
-scaled!(r_4, 6.);
+scaled!(r_4, 4.);
 // Controls from 26 to 32 px (buttons, text boxes), rows, menu rows, cards.
-scaled!(r_8, 10.);
+scaled!(r_8, 8.);
 // Floating surfaces: menus, dropdown lists, flyouts, dialogs, toasts.
-scaled!(r_12, 14.);
+scaled!(r_12, 12.);
 /// Pills, progress bars.
 pub const R_FULL: Pixels = px(999.);
 /// Line height (relative to the font size) for text in a box shorter than the default line
